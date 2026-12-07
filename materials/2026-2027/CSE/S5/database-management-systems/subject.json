@@ -1,0 +1,16 @@
+{
+  "subjectName": "Database Management Systems",
+  "subjectCode": "To be confirmed",
+  "academicYear": "2026-2027",
+  "branch": "CSE",
+  "semester": "S5",
+  "scheme": "To be confirmed",
+  "description": "Fundamentals of databases, data modelling, SQL and database management.",
+  "modules": [
+    { "id": "module-01", "name": "Module 1 (provisional)" },
+    { "id": "module-02", "name": "Module 2 (provisional)" },
+    { "id": "module-03", "name": "Module 3 (provisional)" },
+    { "id": "module-04", "name": "Module 4 (provisional)" },
+    { "id": "module-05", "name": "Module 5 (provisional)" }
+  ]
+}

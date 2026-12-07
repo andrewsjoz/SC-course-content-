@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subject | Faculty Learning Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="container" style="padding-top:36px;">
+  <div class="breadcrumb" id="breadcrumb">Loading…</div>
+  <div id="subject-content">
+    <div class="state-box"><span class="icon">⏳</span>Loading subject…</div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+const CATEGORY_LABELS = {
+  syllabus: "Syllabus",
+  modules: "Module-wise Materials",
+  assignments: "Assignments",
+  "lab-materials": "Lab Manuals",
+  "sample-programs": "Sample Programs",
+  "question-papers": "Question Papers",
+  references: "Reference Materials",
+  "additional-resources": "Additional Resources"
+};
+
+function getSubjectIdFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("id");
+}
+
+function renderBreadcrumb(entry) {
+  document.getElementById("breadcrumb").innerHTML = `
+    <a href="index.html">Home</a><span class="sep">/</span>
+    <a href="subjects.html">Subjects</a><span class="sep">/</span>
+    ${entry.academicYear}<span class="sep">/</span>
+    ${entry.branch}<span class="sep">/</span>
+    ${entry.semester}<span class="sep">/</span>
+    <span class="current">${entry.subjectName}</span>
+  `;
+}
+
+function filterMaterials(materials, q) {
+  if (!q) return materials;
+  const lower = q.toLowerCase();
+  return materials.filter(m =>
+    m.title.toLowerCase().includes(lower) ||
+    (m.description || "").toLowerCase().includes(lower) ||
+    (m.type || "").toLowerCase().includes(lower)
+  );
+}
+
+function renderSubjectBody(bundle) {
+  const { entry, meta, materials } = bundle;
+  const basePath = entry.path;
+
+  const moduleMaterials = {};
+  (meta.modules || []).forEach(m => { moduleMaterials[m.id] = []; });
+  const nonModuleMaterials = { syllabus: [], assignments: [], "lab-materials": [], "sample-programs": [], "question-papers": [], references: [], "additional-resources": [] };
+
+  materials.forEach(m => {
+    if (m.category === "modules" && m.module && moduleMaterials[m.module]) {
+      moduleMaterials[m.module].push(m);
+    } else if (nonModuleMaterials[m.category] !== undefined) {
+      nonModuleMaterials[m.category].push(m);
+    }
+  });
+
+  const modulesHtml = (meta.modules || []).map((mod, idx) => {
+    const mats = moduleMaterials[mod.id] || [];
+    return `
+      <div class="module" id="mod-${mod.id}">
+        <div class="module-header" onclick="document.getElementById('mod-${mod.id}').classList.toggle('open')">
+          <span>${mod.name}</span>
+          <span class="chevron">&#9656;</span>
+        </div>
+        <div class="module-body">
+          ${mats.length
+            ? mats.map(m => renderMaterialItem(m, basePath)).join("")
+            : `<p class="text-muted">No materials added for this module yet.</p>`}
+        </div>
+      </div>
+    `;
+  }).join("") || `<p class="text-muted">No modules defined for this subject yet.</p>`;
+
+  const categoryHtml = Object.entries(nonModuleMaterials)
+    .filter(([, items]) => items.length > 0)
+    .map(([cat, items]) => `
+      <div class="category-group">
+        <h4>${CATEGORY_LABELS[cat] || cat}</h4>
+        <div class="card" style="padding:10px 20px;">
+          ${items.map(m => renderMaterialItem(m, basePath)).join("")}
+        </div>
+      </div>
+    `).join("");
+
+  document.getElementById("subject-content").innerHTML = `
+    <h1 class="mt-0">${meta.subjectName}</h1>
+    <div class="subject-meta" style="margin-bottom:18px;">
+      ${meta.subjectCode && meta.subjectCode !== "To be confirmed" ? `<span>${meta.subjectCode}</span>` : ""}
+      <span>${meta.academicYear}</span><span>${meta.branch}</span><span>${meta.semester}</span>
+      ${meta.scheme && meta.scheme !== "To be confirmed" ? `<span>Scheme: ${meta.scheme}</span>` : ""}
+    </div>
+    ${meta.description ? `<p>${meta.description}</p>` : ""}
+
+    <div class="filter-bar" style="margin-top:20px;">
+      <div class="filter-field search-field">
+        <label for="mat-search">Search materials in this subject</label>
+        <input type="search" id="mat-search" placeholder="Search by title, type or description…">
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:10px;">Modules</h2>
+    <div id="modules-container">${modulesHtml}</div>
+
+    ${categoryHtml ? `<div id="categories-container" style="margin-top:30px;">${categoryHtml}</div>` : ""}
+  `;
+
+  document.getElementById("mat-search").addEventListener("input", (e) => {
+    const q = e.target.value.trim();
+    const filtered = filterMaterials(materials, q);
+    const filteredIds = new Set(filtered.map(m => m.title + m.file));
+
+    document.querySelectorAll(".material-item").forEach(el => el.style.display = "");
+    if (!q) return;
+
+    // Simple approach: re-render both sections with filtered set
+    document.querySelectorAll("#modules-container .material-item, #categories-container .material-item").forEach(el => {
+      const title = el.querySelector(".title")?.textContent.toLowerCase() || "";
+      el.style.display = title.includes(q.toLowerCase()) ? "" : "none";
+    });
+  });
+}
+
+async function initSubjectPage() {
+  renderNavbar("subjects");
+  renderFooter();
+
+  const id = getSubjectIdFromURL();
+  if (!id) {
+    document.getElementById("subject-content").innerHTML =
+      `<div class="state-box"><span class="icon">⚠️</span>No subject specified.</div>`;
+    return;
+  }
+
+  try {
+    const index = await loadAcademicIndex();
+    const entry = index.subjects.find(s => s.id === id);
+    if (!entry) {
+      document.getElementById("subject-content").innerHTML =
+        `<div class="state-box"><span class="icon">❓</span>Subject not found.</div>`;
+      return;
+    }
+    renderBreadcrumb(entry);
+    const bundle = await loadSubjectBundle(entry);
+    renderSubjectBody(bundle);
+  } catch (e) {
+    document.getElementById("subject-content").innerHTML =
+      `<div class="state-box"><span class="icon">⚠️</span>Could not load this subject. Make sure the site is served over HTTP.</div>`;
+  }
+}
+initSubjectPage();
+</script>
+</body>
+</html>

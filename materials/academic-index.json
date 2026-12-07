@@ -1,0 +1,31 @@
+{
+  "subjects": [
+    {
+      "id": "2026-2027-cse-s5-dbms",
+      "academicYear": "2026-2027",
+      "branch": "CSE",
+      "semester": "S5",
+      "subjectName": "Database Management Systems",
+      "subjectCode": "To be confirmed",
+      "path": "materials/2026-2027/CSE/S5/database-management-systems/"
+    },
+    {
+      "id": "2026-2027-cse-s5-ai",
+      "academicYear": "2026-2027",
+      "branch": "CSE",
+      "semester": "S5",
+      "subjectName": "Artificial Intelligence",
+      "subjectCode": "To be confirmed",
+      "path": "materials/2026-2027/CSE/S5/artificial-intelligence/"
+    },
+    {
+      "id": "2026-2027-cse-s5-ml",
+      "academicYear": "2026-2027",
+      "branch": "CSE",
+      "semester": "S5",
+      "subjectName": "Machine Learning",
+      "subjectCode": "To be confirmed",
+      "path": "materials/2026-2027/CSE/S5/machine-learning/"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic Archive | Faculty Learning Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="container" style="padding-top:36px;">
+  <h1 class="section-title" style="margin-top:0;">Academic Archive</h1>
+  <p class="section-sub">Previously taught subjects and historical learning materials.</p>
+
+  <div class="filter-bar">
+    <div class="filter-field">
+      <label for="a-year">Academic Year</label>
+      <select id="a-year"><option value="">All previous years</option></select>
+    </div>
+    <div class="filter-field">
+      <label for="a-branch">Branch</label>
+      <select id="a-branch"><option value="">All</option></select>
+    </div>
+    <div class="filter-field">
+      <label for="a-semester">Semester</label>
+      <select id="a-semester"><option value="">All</option></select>
+    </div>
+  </div>
+
+  <div class="grid grid-3" id="archive-list"></div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+let ARCHIVED = [];
+
+function populateSelect(id, values, placeholder) {
+  const el = document.getElementById(id);
+  const current = el.value;
+  el.innerHTML = `<option value="">${placeholder}</option>` + values.map(v => `<option value="${v}">${v}</option>`).join("");
+  if (values.includes(current)) el.value = current;
+}
+
+function refreshArchiveFilters() {
+  const yearSel = document.getElementById("a-year").value;
+  const years = [...new Set(ARCHIVED.map(s => s.academicYear))].sort().reverse();
+  populateSelect("a-year", years, "All previous years");
+
+  const branchPool = ARCHIVED.filter(s => !yearSel || s.academicYear === yearSel);
+  const branches = [...new Set(branchPool.map(s => s.branch))].sort();
+  populateSelect("a-branch", branches, "All");
+
+  const branchSel = document.getElementById("a-branch").value;
+  const semPool = branchPool.filter(s => !branchSel || s.branch === branchSel);
+  const semesters = [...new Set(semPool.map(s => s.semester))].sort();
+  populateSelect("a-semester", semesters, "All");
+}
+
+function renderArchiveCards() {
+  const year = document.getElementById("a-year").value;
+  const branch = document.getElementById("a-branch").value;
+  const semester = document.getElementById("a-semester").value;
+
+  const list = ARCHIVED.filter(s =>
+    (!year || s.academicYear === year) &&
+    (!branch || s.branch === branch) &&
+    (!semester || s.semester === semester)
+  );
+
+  const container = document.getElementById("archive-list");
+  if (list.length === 0) {
+    container.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><span class="icon">🗄️</span>No archived subjects from previous academic years yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(s => `
+    <div class="card subject-card">
+      <h3>${s.subjectName}</h3>
+      <div class="subject-meta">
+        <span>${s.academicYear}</span><span>${s.branch}</span><span>${s.semester}</span>
+      </div>
+      <a class="btn btn-outline" href="subject.html?id=${encodeURIComponent(s.id)}">View Archived Materials</a>
+    </div>
+  `).join("");
+}
+
+async function initArchive() {
+  renderNavbar("archive");
+  renderFooter();
+  try {
+    const index = await loadAcademicIndex();
+    const cfg = SITE_CONFIG;
+    // Archived = academic year strictly before the configured current year
+    ARCHIVED = index.subjects.filter(s => s.academicYear < cfg.currentAcademicYear);
+    refreshArchiveFilters();
+    renderArchiveCards();
+  } catch (e) {
+    document.getElementById("archive-list").innerHTML =
+      `<div class="state-box" style="grid-column:1/-1;"><span class="icon">⚠️</span>Could not load archive data.</div>`;
+  }
+
+  ["a-year", "a-branch", "a-semester"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      if (id === "a-year") document.getElementById("a-branch").value = "";
+      if (id !== "a-semester") document.getElementById("a-semester").value = "";
+      refreshArchiveFilters();
+      renderArchiveCards();
+    });
+  });
+}
+initArchive();
+</script>
+</body>
+</html>

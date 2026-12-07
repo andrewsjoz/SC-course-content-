@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faculty Profile | Faculty Learning Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="container" style="padding-top:36px;">
+  <div class="profile-grid">
+    <div>
+      <img class="profile-photo" id="p-photo" src="" alt="Faculty photo" onerror="this.style.display='none'">
+    </div>
+    <div>
+      <h1 class="mt-0" id="p-name"></h1>
+      <p class="text-muted" id="p-designation" style="font-weight:600;"></p>
+      <p class="text-muted" id="p-department"></p>
+
+      <div class="profile-block">
+        <h3>About</h3>
+        <p id="p-about"></p>
+      </div>
+
+      <div class="profile-block">
+        <h3>Educational Qualifications</h3>
+        <ul id="p-education"></ul>
+      </div>
+
+      <div class="profile-block">
+        <h3>Teaching Experience</h3>
+        <p id="p-experience"></p>
+      </div>
+
+      <div class="profile-block">
+        <h3>Areas of Expertise</h3>
+        <div class="tag-list" id="p-expertise"></div>
+      </div>
+
+      <div class="profile-block">
+        <h3>Research Interests</h3>
+        <div class="tag-list" id="p-research"></div>
+      </div>
+
+      <div class="profile-block" id="p-publications-block" style="display:none;">
+        <h3>Research Publications</h3>
+        <ul id="p-publications"></ul>
+      </div>
+
+      <div class="profile-block" id="p-achievements-block" style="display:none;">
+        <h3>Professional Achievements</h3>
+        <ul id="p-achievements"></ul>
+      </div>
+
+      <div class="profile-block">
+        <h3>Contact & Profile Links</h3>
+        <ul id="p-contact"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+function fillList(id, items) {
+  document.getElementById(id).innerHTML = items.map(i => `<li>${i}</li>`).join("");
+}
+
+function initProfile() {
+  renderNavbar("profile");
+  renderFooter();
+  const f = SITE_CONFIG.faculty;
+
+  document.getElementById("p-photo").src = f.photo;
+  document.getElementById("p-name").textContent = f.name;
+  document.getElementById("p-designation").textContent = f.designation;
+  document.getElementById("p-department").textContent = f.department;
+  document.getElementById("p-about").textContent = f.about;
+  fillList("p-education", f.education);
+  document.getElementById("p-experience").textContent = f.teachingExperience;
+
+  document.getElementById("p-expertise").innerHTML = f.expertise.map(e => `<span class="tag">${e}</span>`).join("");
+  document.getElementById("p-research").innerHTML = f.researchInterests.map(e => `<span class="tag">${e}</span>`).join("");
+
+  if (f.publications && f.publications.length) {
+    document.getElementById("p-publications-block").style.display = "";
+    fillList("p-publications", f.publications);
+  }
+  if (f.achievements && f.achievements.length) {
+    document.getElementById("p-achievements-block").style.display = "";
+    fillList("p-achievements", f.achievements);
+  }
+
+  const contactItems = [];
+  if (f.email) contactItems.push(`<a href="mailto:${f.email}">${f.email}</a>`);
+  if (f.contactNumber) contactItems.push(f.contactNumber);
+  if (f.links.linkedin) contactItems.push(`<a href="${f.links.linkedin}" target="_blank" rel="noopener">LinkedIn Profile</a>`);
+  if (f.links.googleScholar) contactItems.push(`<a href="${f.links.googleScholar}" target="_blank" rel="noopener">Google Scholar Profile</a>`);
+  fillList("p-contact", contactItems);
+}
+initProfile();
+</script>
+</body>
+</html>

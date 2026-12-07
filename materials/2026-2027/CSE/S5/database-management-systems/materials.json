@@ -1,0 +1,26 @@
+{
+  "materials": [
+    {
+      "title": "Module 1 Lecture Notes",
+      "category": "modules",
+      "module": "module-01",
+      "type": "Lecture Notes",
+      "file": "modules/module-01/intro-notes.md",
+      "description": "Introduction to databases — sample notes."
+    },
+    {
+      "title": "Assignment 1 — ER Modelling",
+      "category": "assignments",
+      "type": "Assignment",
+      "file": "assignments/assignment-01.md",
+      "description": "Practice ER modelling assignment."
+    },
+    {
+      "title": "Sample SQL Queries",
+      "category": "sample-programs",
+      "type": "Sample Program",
+      "file": "sample-programs/sample-query.sql",
+      "description": "Basic SQL DDL and SELECT example."
+    }
+  ]
+}

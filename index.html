@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andrews Jose | Faculty Learning Portal</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="navbar-mount"></div>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <img class="hero-photo" id="hero-photo" src="" alt="Faculty photo" onerror="this.style.display='none'">
+    <div class="hero-text">
+      <h1 id="hero-name"></h1>
+      <p class="designation" id="hero-designation"></p>
+      <p class="department" id="hero-department"></p>
+      <p class="intro" id="hero-welcome"></p>
+      <div class="hero-meta">
+        <span class="badge" id="hero-year"></span>
+        <span class="badge" id="hero-college"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <h2 class="section-title">Currently Handled Subjects</h2>
+  <p class="section-sub">Subjects taught in the current academic year.</p>
+  <div class="grid grid-3" id="current-subjects"></div>
+</section>
+
+<section class="container">
+  <h2 class="section-title">Areas of Expertise</h2>
+  <div class="tag-list" id="expertise-tags"></div>
+</section>
+
+<section class="container">
+  <div class="flex gap-8" style="flex-wrap:wrap;">
+    <a class="btn" href="subjects.html">Browse All Subjects</a>
+    <a class="btn btn-outline" href="archive.html">Academic Archive</a>
+    <a class="btn btn-outline" href="profile.html">Faculty Profile</a>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+async function initHome() {
+  renderNavbar("home");
+  renderFooter();
+  const cfg = SITE_CONFIG;
+
+  document.getElementById("hero-photo").src = cfg.faculty.photo;
+  document.getElementById("hero-name").textContent = cfg.faculty.name;
+  document.getElementById("hero-designation").textContent = cfg.faculty.designation;
+  document.getElementById("hero-department").textContent = cfg.faculty.department;
+  document.getElementById("hero-welcome").textContent = cfg.welcomeMessage;
+  document.getElementById("hero-year").textContent = `Academic Year ${cfg.currentAcademicYear}`;
+  document.getElementById("hero-college").textContent = cfg.college.shortName;
+
+  document.getElementById("expertise-tags").innerHTML =
+    cfg.faculty.expertise.map(e => `<span class="tag">${e}</span>`).join("");
+
+  const container = document.getElementById("current-subjects");
+  try {
+    const index = await loadAcademicIndex();
+    const current = index.subjects.filter(s => s.academicYear === cfg.currentAcademicYear);
+    if (current.length === 0) {
+      container.innerHTML = `<div class="state-box"><span class="icon">📭</span>No subjects registered for the current academic year yet.</div>`;
+      return;
+    }
+    container.innerHTML = current.map(s => `
+      <div class="card subject-card">
+        <h3>${s.subjectName}</h3>
+        <div class="subject-meta">
+          <span>${s.branch}</span><span>${s.semester}</span>
+        </div>
+        <a class="btn" href="subject.html?id=${encodeURIComponent(s.id)}">View Subject</a>
+      </div>
+    `).join("");
+  } catch (e) {
+    container.innerHTML = `<div class="state-box"><span class="icon">⚠️</span>Could not load academic data. Make sure the site is served over HTTP (not opened as a local file).</div>`;
+  }
+}
+initHome();
+</script>
+</body>
+</html>

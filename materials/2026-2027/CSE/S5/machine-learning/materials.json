@@ -1,0 +1,26 @@
+{
+  "materials": [
+    {
+      "title": "Module 1 Lecture Notes",
+      "category": "modules",
+      "module": "module-01",
+      "type": "Lecture Notes",
+      "file": "modules/module-01/intro-notes.md",
+      "description": "Introduction to machine learning — sample notes."
+    },
+    {
+      "title": "Assignment 1 — Linear Regression",
+      "category": "assignments",
+      "type": "Assignment",
+      "file": "assignments/assignment-01.md",
+      "description": "Practice assignment implementing linear regression."
+    },
+    {
+      "title": "Sample Program — Linear Regression",
+      "category": "sample-programs",
+      "type": "Sample Program",
+      "file": "sample-programs/linear_regression.py",
+      "description": "Gradient descent linear regression in Python."
+    }
+  ]
+}
